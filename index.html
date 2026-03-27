@@ -3,113 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mobile Stock & Sales Pro</title>
+    <title>CeluControl v11 - Inventario Meticuloso</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #0f0f0f; color: #f0f0f0; padding: 20px; }
-        .container { max-width: 500px; margin: auto; background: #1a1a1a; padding: 20px; border-radius: 20px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
-        h1 { color: #00d4ff; text-align: center; margin-bottom: 5px; }
-        .ventas-hoy { background: #00d4ff; color: #000; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 20px; font-weight: bold; font-size: 20px; }
-        .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
-        input { padding: 12px; border-radius: 8px; border: 1px solid #444; background: #262626; color: white; font-size: 16px; }
-        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        button { padding: 15px; cursor: pointer; border-radius: 10px; border: none; font-weight: bold; transition: 0.2s; }
-        .btn-add { background-color: #333; color: #00d4ff; border: 1px solid #00d4ff; }
-        .btn-sell { background-color: #00d4ff; color: #000; }
-        .inventory-list { margin-top: 25px; border-top: 1px solid #333; padding-top: 15px; }
-        .item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #222; border-radius: 10px; margin-bottom: 8px; }
-        .item b { color: #00d4ff; }
-        .price { color: #00ff88; font-size: 14px; }
-        .btn-reset { background: transparent; color: #ff4444; font-size: 12px; margin-top: 20px; width: 100%; text-decoration: underline; }
+        :root { --blue: #00d4ff; --green: #00ff88; --red: #ff4444; --orange: #ff9900; --bg: #0a0a0a; --card: #161616; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #f0f0f0; margin: 0; padding: 10px; }
+        .container { max-width: 900px; margin: auto; }
+        .header-stats { display: flex; justify-content: space-around; background: var(--card); padding: 15px; border-radius: 15px; border-bottom: 3px solid var(--blue); margin-bottom: 15px; text-align: center; }
+        .main-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+        @media (min-width: 600px) { .main-menu { grid-template-columns: repeat(6, 1fr); } }
+        .menu-btn { background: var(--card); border: 1px solid #333; padding: 12px; border-radius: 12px; text-align: center; cursor: pointer; font-size: 10px; font-weight: bold; }
+        .menu-btn.active { background: var(--blue); color: #000; }
+        .section { display: none; background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid #333; }
+        .active { display: block; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #000; color: white; box-sizing: border-box; }
+        .btn-save { width: 100%; padding: 15px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .list-item { background: #222; padding: 10px; border-radius: 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--blue); font-size: 13px; }
+        .low-stock { border-left-color: var(--red); background: #2a1010; }
+        @media print { body * { visibility: hidden; } #ticket, #ticket * { visibility: visible; } #ticket { position: absolute; left: 0; top: 0; width: 100%; color: black; background: white; padding: 20px; font-family: monospace; } }
+        #ticket { display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>📱 CeluControl</h1>
-    <div class="ventas-hoy" id="totalVentas">Ventas Hoy: $0.00</div>
-    
-    <div class="input-group">
-        <input type="text" id="prodName" placeholder="Modelo o Accesorio">
-        <input type="number" id="prodPrice" placeholder="Precio Unitario ($)">
-        <input type="number" id="prodQty" placeholder="Cantidad">
-    </div>
-    
-    <div class="btn-grid">
-        <button class="btn-add" onclick="updateStock(true)">📥 ENTRADA</button>
-        <button class="btn-sell" onclick="updateStock(false)">💰 VENTA</button>
+    <div class="header-stats">
+        <div><small>GANANCIA REAL</small><b id="neta-hoy" style="color:var(--green)">$0.00</b></div>
+        <div><small>EN CAJA (BRUTO)</small><b id="bruto-hoy">$0.00</b></div>
     </div>
 
-    <div class="inventory-list" id="inventory">
+    <div class="main-menu">
+        <div class="menu-btn active" onclick="show('sec-inv')">📦 STOCK</div>
+        <div class="menu-btn" onclick="show('sec-ventas')">💰 VENTAS</div>
+        <div class="menu-btn" onclick="show('sec-taller')">🔧 TALLER</div>
+        <div class="menu-btn" onclick="show('sec-deudas')">📋 DEUDAS</div>
+        <div class="menu-btn" onclick="show('sec-gastos')">💸 GASTOS</div>
+        <div class="menu-btn" onclick="show('sec-admin')">📊 ADMIN</div>
+    </div>
+
+    <div id="sec-inv" class="section active">
+        <h3>📦 Registro Meticuloso de Inventario</h3>
+        <p style="font-size: 11px; color: #888;">Ej: "PANTALLA - iPhone 12" o "HIDROGEL - Moto G54"</p>
+        <input type="text" id="i-nom" placeholder="Nombre Específico del Artículo">
+        <div style="display: flex; gap: 5px;">
+            <input type="number" id="i-cant" placeholder="Cantidad">
+            <input type="number" id="i-cos" placeholder="Costo Unit. $">
+            <input type="number" id="i-pre" placeholder="Venta Unit. $">
         </div>
+        <button class="btn-save" style="background:var(--blue); color:black" onclick="agregarStock()">Guardar en Almacén</button>
+        <hr>
+        <h4>Tu Almacén Actual:</h4>
+        <div id="render-stock"></div>
+    </div>
 
-    <button class="btn-reset" onclick="resetVentas()">Reiniciar ventas del día</button>
+    <div id="sec-ventas" class="section">
+        <h3>💰 Punto de Venta</h3>
+        <input type="text" id="v-search" style="border: 1px solid var(--green);" placeholder="🔍 Escribe Modelo o Tipo (Ej: Hidrogel)..." onkeyup="filtrarVenta()">
+        <select id="v-select" size="6" style="margin-top: 5px;"></select>
+        <button class="btn-save" style="background:var(--green); color:black; margin-top:10px;" onclick="vender()">Confirmar Venta y Cobrar</button>
+    </div>
+
+    <div id="sec-admin" class="section">
+        <h3>📊 Reparto de Ganancias (Neto)</h3>
+        <div style="background:#222; padding:20px; border-radius:15px; border: 1px solid var(--blue);">
+            <p>💰 MI SUELDO (33%): <b id="d-sueldo" style="color:var(--green); font-size: 22px;">$0</b></p>
+            <p>🔄 REINVERSIÓN (33%): <b id="d-reinv">$0</b></p>
+            <p>🛡️ RESERVA (33%): <b id="d-reser">$0</b></p>
+        </div>
+        <hr style="margin: 20px 0;">
+        <button onclick="reset()" style="color:red; background:none; border:none; cursor:pointer; font-size: 10px;">BORRAR TODO EL HISTORIAL</button>
+    </div>
+
+    <div id="sec-taller" class="section">
+        <h3>🔧 Taller</h3>
+        <input type="text" id="t-cli" placeholder="Cliente">
+        <input type="text" id="t-mod" placeholder="Equipo/Falla">
+        <input type="number" id="t-pre" placeholder="Precio $">
+        <input type="number" id="t-cos" placeholder="Costo Pieza $">
+        <button class="btn-save" onclick="regTaller()">Recibir y Ticket</button>
+    </div>
+
+    <div id="sec-deudas" class="section"><h3>📋 Deudas</h3><div id="render-deudas"></div></div>
+    <div id="sec-gastos" class="section"><h3>💸 Gastos</h3><input type="text" id="g-d" placeholder="Concepto"><input type="number" id="g-m" placeholder="$"><button onclick="regGasto()">Guardar</button></div>
+</div>
+
+<div id="ticket">
+    <center><strong>*** CELUCONTROL PRO ***</strong></center>
+    <hr><p id="p-det"></p><h2 id="p-tot" style="text-align: right;"></h2>
 </div>
 
 <script>
-    let db = JSON.parse(localStorage.getItem('tienda_cel_db')) || { productos: {}, ventasDia: 0 };
+    let db = JSON.parse(localStorage.getItem('celu_v11')) || { stock:[], movs:[], deudas:[], gastos:0 };
 
-    function updateStock(isEntry) {
-        let name = document.getElementById('prodName').value.trim().toUpperCase();
-        let price = parseFloat(document.getElementById('prodPrice').value);
-        let qty = parseInt(document.getElementById('prodQty').value);
-
-        if (!name || isNaN(qty) || isNaN(price)) { alert("Por favor, llena todos los datos"); return; }
-
-        if (!db.productos[name]) {
-            db.productos[name] = { stock: 0, price: price };
-        } else {
-            db.productos[name].price = price;
-        }
-
-        if (isEntry) {
-            db.productos[name].stock += qty;
-            alert("Stock actualizado");
-        } else {
-            if (db.productos[name].stock < qty) { alert("¡No tienes suficiente stock!"); return; }
-            db.productos[name].stock -= qty;
-            let ventaTotal = price * qty;
-            db.ventasDia += ventaTotal;
-            alert("Venta exitosa: $" + ventaTotal.toFixed(2));
-        }
-
-        saveAndRender();
-        clearInputs();
+    function show(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'sec-ventas') filtrarVenta();
     }
 
-    function saveAndRender() {
-        localStorage.setItem('tienda_cel_db', JSON.stringify(db));
-        document.getElementById('totalVentas').innerText = "Ventas Hoy: $" + db.ventasDia.toFixed(2);
+    function agregarStock() {
+        let n = document.getElementById('i-nom').value.toUpperCase();
+        let c = parseInt(document.getElementById('i-cant').value);
+        let co = parseFloat(document.getElementById('i-cos').value) || 0;
+        let pr = parseFloat(document.getElementById('i-pre').value) || 0;
+        if(n && c >= 0) { 
+            db.stock.push({nom:n, cant:c, cos:co, pre:pr}); 
+            save(); 
+            document.getElementById('i-nom').focus();
+        }
+    }
+
+    function filtrarVenta() {
+        let q = document.getElementById('v-search').value.toLowerCase();
+        let s = document.getElementById('v-select');
+        s.innerHTML = db.stock
+            .map((it, i) => ({...it, id: i}))
+            .filter(it => it.nom.toLowerCase().includes(q))
+            .map(it => `<option value="${it.id}">${it.nom} | $${it.pre} (Disp: ${it.cant})</option>`)
+            .join('');
+    }
+
+    function vender() {
+        let idx = document.getElementById('v-select').value;
+        if(idx === "") return alert("Selecciona un producto");
+        let it = db.stock[idx];
+        if(it.cant > 0) {
+            it.cant--;
+            db.movs.unshift({desc: it.nom, precio: it.pre, costo: it.cos, fecha: new Date().toLocaleDateString()});
+            imprimir(it.nom, it.pre);
+            save();
+        } else { alert("¡Sin stock!"); }
+    }
+
+    function regTaller() {
+        let pre = parseFloat(document.getElementById('t-pre').value) || 0;
+        let cos = parseFloat(document.getElementById('t-cos').value) || 0;
+        let mod = document.getElementById('t-mod').value;
+        db.movs.unshift({desc: "REPARACIÓN: " + mod, precio: pre, costo: cos, fecha: new Date().toLocaleDateString()});
+        imprimir(mod, pre);
+        save();
+    }
+
+    function regGasto() {
+        let m = parseFloat(document.getElementById('g-m').value) || 0;
+        if(m > 0) { db.gastos += m; save(); }
+    }
+
+    function imprimir(d, t) {
+        document.getElementById('p-det').innerText = "DETALLE: " + d;
+        document.getElementById('p-tot').innerText = "TOTAL: $" + t.toFixed(2);
+        window.print();
+    }
+
+    function save() { localStorage.setItem('celu_v11', JSON.stringify(db)); render(); document.querySelectorAll('input').forEach(i=> { if(i.id !== 'v-search') i.value="" }); }
+
+    function render() {
+        let neta = 0, bruto = 0;
+        db.movs.forEach(m => { neta += (m.precio - m.costo); bruto += m.precio; });
+        let final = neta - db.gastos;
+        document.getElementById('neta-hoy').innerText = "$" + final.toFixed(2);
+        document.getElementById('bruto-hoy').innerText = "$" + (bruto - db.gastos).toFixed(2);
         
-        let html = "<h3>Inventario:</h3>";
-        for (let item in db.productos) {
-            let p = db.productos[item];
-            html += `
-                <div class="item">
-                    <div>
-                        <b>${item}</b><br>
-                        <span class="price">$${p.price.toFixed(2)}</span>
-                    </div>
-                    <div><b>${p.stock}</b> ud.</div>
-                </div>`;
-        }
-        document.getElementById('inventory').innerHTML = html;
+        let t = final > 0 ? (final/3) : 0;
+        document.getElementById('d-sueldo').innerText = "$" + t.toFixed(2);
+        document.getElementById('d-reinv').innerText = "$" + t.toFixed(2);
+        document.getElementById('d-reser').innerText = "$" + t.toFixed(2);
+
+        document.getElementById('render-stock').innerHTML = db.stock.map(i => `
+            <div class="list-item ${i.cant < 2 ? 'low-stock' : ''}">
+                <span>${i.nom} <br><small>Costo: $${i.cos} | Venta: $${i.pre}</small></span>
+                <b style="font-size: 16px;">${i.cant}</b>
+            </div>`).join('');
     }
 
-    function resetVentas() {
-        if(confirm("¿Seguro que quieres poner las ventas del día en $0?")) {
-            db.ventasDia = 0;
-            saveAndRender();
-        }
-    }
-
-    function clearInputs() {
-        document.getElementById('prodName').value = "";
-        document.getElementById('prodPrice').value = "";
-        document.getElementById('prodQty').value = "";
-    }
-
-    saveAndRender();
+    function reset() { if(confirm("¿Seguro que quieres borrar todo?")) { db={stock:[], movs:[], deudas:[], gastos:0}; save(); } }
+    render();
 </script>
-
 </body>
 </html>
